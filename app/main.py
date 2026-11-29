@@ -1,4 +1,5 @@
-
+import json
+import sys
 from pathlib import Path
 import logging
 
@@ -12,13 +13,27 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT_DIR / "models" / "model.joblib"
 
 # Configure JSON-compatible structured logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='{"level":"%(levelname)s","message":"%(message)s"}'
-)
+# Configure structured JSON logging
+class JSONFormatter(logging.Formatter):
+    def format(self, record):
+        log_data = {
+            "timestamp": self.formatTime(record),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage()
+        }
 
-logger = logging.getLogger(__name__)
+        return json.dumps(log_data)
 
+
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(JSONFormatter())
+
+logger = logging.getLogger("mp109")
+logger.setLevel(logging.INFO)
+logger.handlers.clear()
+logger.addHandler(handler)
+logger.propagate = False
 # Load trained champion model
 model = joblib.load(MODEL_PATH)
 
