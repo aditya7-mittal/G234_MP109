@@ -51,19 +51,23 @@ tracking:
   champion_version: 2
 
 monitoring:
-  psi:                     # cleaned train.csv vs later.csv, 10 bins
-    age_years: null
-    km_driven: null
-    engine_cc: null
-    owners: null
-    service_records: null
-    accidents: null
-  most_drifted_feature: null
-  mae_by_group:            # v1 on later.csv, per value of city_zone
-    'North': null
-    'South': null
-    'Central': null
-  worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+  psi:
+    age_years: 0.408750
+    km_driven: 0.055128
+    engine_cc: 6.664271
+    owners: 0.002347
+    service_records: 0.022510
+    accidents: 0.033801
+
+  most_drifted_feature: engine_cc
+
+  mae_by_group:
+    'North': 58.528943
+    'South': 15.847368
+    'Central': 15.071858
+
+  worst_served_group: North
+
+  mae_v1_on_check: 30.448770
+  mae_v2_on_check: 14.123307
+  decision: promote
