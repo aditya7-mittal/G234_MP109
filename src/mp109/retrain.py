@@ -63,6 +63,23 @@ def build_model(config):
     ])
 
 
+def calculate_mae_by_group(model, data):
+    """Measure how v1 performs for each city zone in the later dataset."""
+    group_mae = {}
+
+    for zone, group in data.groupby("city_zone", sort=True):
+        predictions = model.predict(group[FEATURES])
+        group_mae[str(zone)] = float(
+            mean_absolute_error(group[TARGET], predictions)
+        )
+
+    if not group_mae:
+        raise ValueError("Cannot calculate group MAE: later dataset is empty")
+
+    worst_served_group = max(group_mae, key=group_mae.get)
+    return group_mae, worst_served_group
+
+
 def main():
     with open(PARAMS_PATH, encoding="utf-8-sig") as file:
         config = yaml.safe_load(file)
@@ -94,6 +111,16 @@ def main():
 
     # Load the existing V1 model.
     v1_model = joblib.load(MODEL_PATH)
+
+    # Report v1 performance on all later data by city zone for monitoring.
+    mae_by_group, worst_served_group = calculate_mae_by_group(
+        v1_model, later
+    )
+
+    print("\nV1 MAE by city zone on later data:")
+    for zone, mae in mae_by_group.items():
+        print(f"{zone:10s}: {mae:.6f}")
+    print("Worst-served group:", worst_served_group)
 
     # Evaluate V1 on the fixed final 30%.
     v1_predictions = v1_model.predict(check[FEATURES])
@@ -152,6 +179,11 @@ def main():
         mlflow.log_metric("mae_v1_on_check", mae_v1)
         mlflow.log_metric("mae_v2_on_check", mae_v2)
         mlflow.log_metric("improvement_fraction", improvement)
+        for zone, group_mae in mae_by_group.items():
+            mlflow.log_metric(
+                f"mae_v1_later_{zone.lower()}", group_mae
+            )
+        mlflow.set_tag("worst_served_group", worst_served_group)
 
         if promote:
             model_info = mlflow.sklearn.log_model(
@@ -184,6 +216,8 @@ def main():
     print("\nV2 MLflow run ID:", run_id)
 
     return {
+        "mae_by_group": mae_by_group,
+        "worst_served_group": worst_served_group,
         "mae_v1": mae_v1,
         "mae_v2": mae_v2,
         "decision": "promote" if promote else "keep",
