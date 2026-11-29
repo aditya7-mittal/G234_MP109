@@ -43,11 +43,12 @@ data_issues:
     true_levels: 3
 
 
+
 tracking:
-  experiment_name: null
-  best_run_id: null        # the MLflow run id of your v1 model
-  registered_model_name: null
-  champion_version: null
+  experiment_name: MP109_Used_Two_Wheeler_v1
+  best_run_id: ca703a1aac3f4384ad9f5505702d5623
+  registered_model_name: MP109_Used_Two_Wheeler
+  champion_version: 2
 
 monitoring:
   psi:                     # cleaned train.csv vs later.csv, 10 bins
